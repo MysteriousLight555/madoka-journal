@@ -401,27 +401,6 @@ footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
 </div>
 
 <script src="data.js"></script>
-<script src="data-p01.js"></script>
-<script src="data-p02.js"></script>
-<script src="data-p03.js"></script>
-<script src="data-p04.js"></script>
-<script src="data-p05.js"></script>
-<script src="data-p06.js"></script>
-<script src="data-p07.js"></script>
-<script src="data-p08.js"></script>
-<script src="data-p09.js"></script>
-<script src="data-p10.js"></script>
-<script src="data-p11.js"></script>
-<script src="data-p12.js"></script>
-<script src="data-p13.js"></script>
-<script src="data-p14.js"></script>
-<script src="data-p15.js"></script>
-<script src="data-p16.js"></script>
-<script src="data-p17.js"></script>
-<script src="data-p18.js"></script>
-<script src="data-p19.js"></script>
-<script src="data-p20.js"></script>
-<script src="data-p21.js"></script>
 <script>
 /* ================= 数据装载：优先 data.js（明文），其次 data-gz-*.js（gzip+base64 分片），最后 localStorage 导入数据 ================= */
 const LS_KEY = "journal.data.v1";
@@ -430,16 +409,41 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function decodeGz(){
-  const parts = window.JOURNAL_GZ_PARTS || [];
-  if (!parts.length) return null;
-  const bin = atob(parts.join(""));
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return JSON.parse(await new Response(stream).text());
+  // 串行拉取 gzip+base64 分片（避免并发请求被静态托管限流），每片失败自动重试
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const parts = [];
+  for (let i = 1; i <= 60; i++){
+    const name = `data-p${String(i).padStart(2,"0")}.js`;
+    let text = null;
+    for (let t = 0; t < 3; t++){
+      try {
+        const r = await fetch(name);
+        if (r.status === 404) return parts;          // 没有更多分片了
+        if (!r.ok) throw 0;
+        text = await r.text(); break;
+      } catch(e){ await sleep(400 * (t + 1)); }
+    }
+    if (text === null) throw new Error("分片加载失败: " + name);
+    const m = text.match(/`([\s\S]*)`/);
+    if (!m) throw new Error("分片格式错误: " + name);
+    parts.push(m[1]);
+  }
+  return parts;
 }
 async function initData(){
-  try { DATA = window.JOURNAL_DATA || await decodeGz(); }
-  catch(e){ console.error("内置数据解码失败：", e); }
+  $("#insightN").textContent = "正在加载数据…";
+  try {
+    if (window.JOURNAL_DATA) DATA = window.JOURNAL_DATA;
+    else {
+      const parts = await decodeGz();
+      if (parts.length){
+        const bin = atob(parts.join(""));
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        DATA = JSON.parse(await new Response(stream).text());
+      }
+    }
+  } catch(e){ console.error("内置数据解码失败：", e); $("#insightN").textContent = "数据加载失败：" + (e.message || e); }
   if (!DATA) DATA = {generatedAt:"", source:"内置", records:[]};
   try {
     const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
