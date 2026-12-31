@@ -615,26 +615,35 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function decodeGz(){
-  // 串行拉取 gzip+base64 分片（避免并发请求被静态托管限流），每片失败自动重试
+  // 分批并发拉取 gzip+base64 分片（每批 6 片，兼顾速度与静态托管限流），失败自动重试；返回 null 表示后面没有分片了
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const parts = [];
-  for (let i = 1; i <= 60; i++){
-    const name = `data-p${String(i).padStart(2,"0")}.js`;
-    let text = null;
+  const fetchPart = async name => {
     for (let t = 0; t < 3; t++){
       try {
         const r = await fetch(name);
-        if (r.status === 404) return parts;          // 没有更多分片了
+        if (r.status === 404) return undefined;
         if (!r.ok) throw 0;
-        text = await r.text(); break;
-      } catch(e){ await sleep(400 * (t + 1)); }
+        const text = await r.text();
+        const m = text.match(/`([\s\S]*)`/);
+        if (!m) throw new Error("分片格式错误: " + name);
+        return m[1];
+      } catch(e){ if (t === 2) throw e; await sleep(400 * (t + 1)); }
     }
-    if (text === null) throw new Error("分片加载失败: " + name);
-    const m = text.match(/`([\s\S]*)`/);
-    if (!m) throw new Error("分片格式错误: " + name);
-    parts.push(m[1]);
+  };
+  const parts = [];
+  const BATCH = 6, MAX = 60;
+  for (let start = 1; start <= MAX; start += BATCH){
+    const idx = []; for (let i = start; i < start + BATCH; i++) idx.push(i);
+    const results = await Promise.all(idx.map(i => fetchPart(`data-p${String(i).padStart(2,"0")}.js`)));
+    let end = false;
+    for (let k = 0; k < idx.length; k++){
+      if (results[k] === undefined){ end = true; break; }   // 404：没有更多分片
+      parts.push(results[k]);
+      $("#insightN").textContent = `正在加载数据… ${parts.length}`;
+    }
+    if (end) break;
   }
-  return parts;
+  return parts.length ? parts : null;
 }
 async function initData(){
   $("#insightN").textContent = "正在加载数据…";
@@ -642,7 +651,7 @@ async function initData(){
     if (window.JOURNAL_DATA) DATA = window.JOURNAL_DATA;
     else {
       const parts = await decodeGz();
-      if (parts.length){
+      if (parts && parts.length){
         const bin = atob(parts.join(""));
         const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
