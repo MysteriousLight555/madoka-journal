@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>追番手帐 · 我的 Bangumi 收藏</title>
+<style>
+:root{
+  --bg:#0b0d16; --panel:#12162a; --panel2:#171c33; --line:rgba(255,255,255,.07);
+  --txt:#eef0fa; --dim:#9aa3c0; --faint:#5c6485;
+  --pink:#ff7aa2; --violet:#9d7bff; --cyan:#5cd6ff; --gold:#ffc65c;
+  --grad:linear-gradient(135deg,#ff7aa2,#9d7bff 55%,#5cd6ff);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.6;
+  font-family:"PingFang SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(600px 400px at 85% -5%, rgba(157,123,255,.16), transparent 60%),
+    radial-gradient(700px 500px at -10% 30%, rgba(255,122,162,.10), transparent 60%),
+    radial-gradient(500px 400px at 50% 110%, rgba(92,214,255,.07), transparent 60%);
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ---------- 顶栏 ---------- */
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(11,13,22,.78);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{font-weight:800;font-size:18px;letter-spacing:1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.nav nav{display:flex;gap:18px;font-size:14px;color:var(--dim)}
+.nav nav a{padding:4px 2px;border-bottom:2px solid transparent;transition:.2s}
+.nav nav a:hover{color:var(--txt);border-color:var(--pink)}
+.nav .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ghost{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer;transition:.2s;background:transparent}
+.ghost:hover{color:var(--txt);border-color:rgba(255,255,255,.25)}
+.ghost.accent{color:#ffd9e5;border-color:rgba(255,122,162,.35)}
+.ghost.accent:hover{border-color:var(--pink)}
+
+/* ---------- Hero ---------- */
+.hero{padding:64px 0 34px}
+.kicker{font-size:12px;letter-spacing:4px;color:var(--faint);text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:44px;font-weight:900;letter-spacing:2px;line-height:1.25}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin-top:12px;color:var(--dim);font-size:15px;max-width:660px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.hstat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
+.hstat b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.hstat span{font-size:12.5px;color:var(--dim)}
+.hstat i{position:absolute;right:-14px;bottom:-18px;font-size:70px;font-weight:900;font-style:normal;opacity:.06;transform:rotate(12deg)}
+
+/* ---------- 洞察面板 ---------- */
+section{margin-bottom:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.sec-head h2{font-size:24px;font-weight:800;letter-spacing:1px}
+.sec-head .n{font-size:13px;color:var(--faint)}
+.sec-head .more{margin-left:auto;font-size:13px;color:var(--dim);border-bottom:1px dashed var(--faint)}
+.sec-head .more:hover{color:var(--pink)}
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.panel h3{font-size:14px;font-weight:700;margin-bottom:4px;letter-spacing:1px}
+.panel .cap{font-size:11.5px;color:var(--faint);margin-bottom:14px}
+.panel .big{font-size:26px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 标签命中 */
+.tagline{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+.tagline .nm{width:86px;flex:none;color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.tagline .rail{flex:1;height:10px;position:relative;background:rgba(255,255,255,.04);border-radius:5px}
+.tagline .rail::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.14)}
+.tagline .bar{position:absolute;top:0;bottom:0;border-radius:5px}
+.tagline .bar.up{left:50%;background:linear-gradient(90deg,var(--pink),var(--violet))}
+.tagline .bar.dn{right:50%;background:linear-gradient(270deg,#5cd6ff,#4a7dff)}
+.tagline .dv{width:44px;flex:none;font-size:11px;font-variant-numeric:tabular-nums}
+.tagline .dv.up{color:var(--pink)} .tagline .dv.dn{color:var(--cyan)}
+
+/* 与大众分歧 */
+.diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.diffgrid h4{font-size:11.5px;color:var(--faint);letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.drow{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
+.drow .t{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.drow .t:hover{color:var(--pink)}
+.drow .sc{font-size:10.5px;color:var(--faint);flex:none;font-variant-numeric:tabular-nums}
+.drow .diff{flex:none;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px}
+.drow .diff.pos{background:rgba(255,122,162,.15);color:#ff9fbc}
+.drow .diff.neg{background:rgba(92,214,255,.12);color:#8fe4ff}
+
+/* 制作公司 */
+.studios{max-height:280px;overflow-y:auto;padding-right:6px;scrollbar-width:thin}
+.studios::-webkit-scrollbar{width:5px}
+.studios::-webkit-scrollbar-thumb{background:#2a3050;border-radius:3px}
+.strow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.strow .nm{width:128px;flex:none;color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.strow .rail{flex:1;height:9px;background:rgba(255,255,255,.04);border-radius:5px;overflow:hidden}
+.strow .bar{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,rgba(157,123,255,.45),var(--violet))}
+.strow.top .bar{background:linear-gradient(90deg,var(--pink),var(--violet))}
+.strow .av{width:34px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.strow .cnt{width:30px;flex:none;font-size:10px;color:var(--faint);text-align:right}
+
+/* 节奏 */
+.trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:6px}
+.tcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;min-width:0}
+.tcol i{display:block;width:100%;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,rgba(92,214,255,.75),rgba(157,123,255,.35));min-height:2px}
+.tcol .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(255,198,92,.8);flex:none}
+.tcol b{font-size:9px;color:var(--faint);font-weight:500;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:11.5px;color:var(--dim)}
+.chip b{color:var(--txt);font-variant-numeric:tabular-nums}
+
+/* ---------- 卡片 ---------- */
+.scrolly{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+.scrolly::-webkit-scrollbar{height:6px}
+.scrolly::-webkit-scrollbar-thumb{background:#2a3050;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px}
+.card{cursor:pointer;transition:transform .25s ease}
+.card:hover{transform:translateY(-5px)}
+.poster{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--pc,#28304f);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:box-shadow .25s}
+.card:hover .poster{box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.poster .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s}
+.poster .bg.on{opacity:1}
+.poster .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(255,255,255,.22);text-shadow:0 4px 20px rgba(0,0,0,.3);padding:10px;text-align:center;transition:opacity .4s}
+.poster.has-img .wm{opacity:0}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(5,7,14,.9))}
+.poster .badge{position:absolute;top:8px;right:8px;z-index:3;font-size:10.5px;padding:2px 8px;border-radius:99px;font-weight:700;backdrop-filter:blur(6px)}
+.b-watching{background:rgba(92,214,255,.22);color:#aeeaff;border:1px solid rgba(92,214,255,.4)}
+.b-watched{background:rgba(157,255,178,.14);color:#a9f5c3;border:1px solid rgba(157,255,178,.32)}
+.b-want{background:rgba(255,198,92,.18);color:#ffdf9e;border:1px solid rgba(255,198,92,.4)}
+.b-paused{background:rgba(255,255,255,.1);color:#cfd6ea;border:1px solid rgba(255,255,255,.22)}
+.b-dropped{background:rgba(255,122,122,.16);color:#ffb3b3;border:1px solid rgba(255,122,122,.35)}
+.poster .pinfo{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:9px 10px}
+.poster .pt{font-size:12.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.poster .ps{margin-top:4px;font-size:11.5px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.poster .ps .by{color:var(--faint);font-weight:400;letter-spacing:0;margin-left:6px;font-size:10.5px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:4}
+.pbar i{display:block;height:100%;background:var(--grad)}
+.card .meta{margin-top:8px;font-size:11.5px;color:var(--faint);display:flex;gap:8px;flex-wrap:wrap}
+.card .meta .tg{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+
+/* ---------- 十佳 ---------- */
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.top{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.top:hover{border-color:rgba(255,122,162,.4);transform:translateY(-3px)}
+.top .rank{position:absolute;top:-6px;right:6px;font-size:52px;font-weight:900;color:rgba(255,255,255,.05)}
+.top h4{font-size:14.5px;font-weight:700;margin-bottom:6px;padding-right:30px}
+.top .sc{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.top q{font-size:12px;color:var(--dim);line-height:1.7;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;quotes:"「" "」"}
+
+/* ---------- 筛选 ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12.5px;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer;transition:.2s;user-select:none}
+.pill:hover{color:var(--txt);border-color:rgba(255,255,255,.2)}
+.pill.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+.pill .c{font-size:10.5px;opacity:.75;margin-left:3px}
+.sepline{width:1px;height:20px;background:var(--line);margin:0 4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 20px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px 9px 34px;color:var(--txt);font-size:13.5px;outline:none;transition:.2s}
+.search input:focus{border-color:var(--violet)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--dim);font-size:13px;outline:none;cursor:pointer}
+select option{background:#151a2e}
+.count{font-size:12.5px;color:var(--faint);margin-bottom:16px}
+.empty{padding:60px 0;text-align:center;color:var(--faint);font-size:14px}
+
+/* ---------- 弹窗 ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal .mask{position:absolute;inset:0;background:rgba(5,7,14,.8);backdrop-filter:blur(8px)}
+.mbox{position:relative;width:min(720px,100%);max-height:88vh;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:20px;scrollbar-width:thin}
+.mbox::-webkit-scrollbar{width:6px}
+.mbox::-webkit-scrollbar-thumb{background:#2a3050;border-radius:3px}
+.mhead{display:flex;gap:18px;padding:22px 22px 0}
+.mcover{width:132px;min-width:132px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;position:relative;background:var(--pc,#28304f);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.mcover .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.mcover .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:rgba(255,255,255,.25)}
+.mtitle{flex:1;min-width:0;padding-top:2px}
+.mtitle h2{font-size:19px;font-weight:800;line-height:1.4}
+.mtitle .jp{font-size:12.5px;color:var(--faint);margin-top:6px}
+.mtitle .bdg{margin-top:10px;display:inline-block;font-size:12px;padding:3px 11px;border-radius:99px;font-weight:700}
+.mtitle .my{margin-top:10px;font-size:20px;color:var(--gold);font-weight:800;letter-spacing:1px}
+.mbody{padding:18px 22px 24px}
+.mmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mm{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mm b{display:block;font-size:13.5px;font-weight:700}
+.mm span{font-size:11px;color:var(--faint)}
+.mtags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.mtag{font-size:11.5px;padding:3px 10px;border-radius:99px;background:rgba(157,123,255,.1);color:#c9b8ff;border:1px solid rgba(157,123,255,.25);cursor:pointer}
+.mtag:hover{background:rgba(157,123,255,.25)}
+.mcomment{background:rgba(255,255,255,.03);border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:6px 12px 12px 6px;padding:14px 16px;font-size:13.5px;line-height:1.9;color:#d8ddf0;white-space:pre-wrap}
+.mcomment .lb{display:block;font-size:11px;color:var(--faint);letter-spacing:2px;margin-bottom:6px}
+.mlink{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:13px;color:var(--cyan);border:1px solid rgba(92,214,255,.3);padding:7px 16px;border-radius:99px;transition:.2s}
+.mlink:hover{background:rgba(92,214,255,.12)}
+.mclose{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:var(--dim);font-size:16px;cursor:pointer;z-index:5}
+.mclose:hover{background:rgba(255,255,255,.18);color:#fff}
+
+/* ---------- 数据管理 ---------- */
+.mgr .mbox{width:min(560px,100%)}
+.mgr .mhead{padding-bottom:6px}
+.mgr h2{font-size:18px;font-weight:800}
+.mgr .meta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.minfo{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.minfo b{display:block;font-size:14px}
+.minfo span{font-size:11.5px;color:var(--faint)}
+.drop{border:1.5px dashed rgba(157,123,255,.4);border-radius:14px;padding:26px 16px;text-align:center;color:var(--dim);font-size:13px;cursor:pointer;transition:.2s;margin-bottom:14px}
+.drop:hover,.drop.over{border-color:var(--pink);background:rgba(255,122,162,.05);color:var(--txt)}
+.drop b{color:var(--txt)}
+.mgr .actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;transition:.2s}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn.warn{color:#ffb3b3}
+.hint{font-size:11.5px;color:var(--faint);line-height:1.9;margin-top:14px}
+.mgr .err{color:#ffb3b3;font-size:12.5px;margin-top:8px;display:none}
+.mgr .err.show{display:block}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:12.5px;line-height:2}
+footer b{color:var(--dim)}
+footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
+
+@media (max-width:860px){
+  .hero h1{font-size:32px}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .insights{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .nav nav{display:none}
+  .mhead{flex-direction:column}
+  .mcover{width:150px}
+  .tagline .nm{width:70px}
+  .strow .nm{width:96px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">追番手帐</a>
+    <nav>
+      <a href="#insight">洞察</a>
+      <a href="#top10">十佳</a>
+      <a href="#watching">在看</a>
+      <a href="#all">全部</a>
+    </nav>
+    <div class="right">
+      <a class="ghost" href="../" title="回到银之庭手记">银之庭手记 ↗</a>
+      <button class="ghost accent" onclick="openMgr()">数据管理</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <p class="kicker">ANIME · DATA · JOURNAL</p>
+    <h1>我的<em>追番手帐</em></h1>
+    <p class="sub">不止是收藏列表——这里会挖掘你的口味标签、与大众的分歧、对制作公司的偏好和追番节奏。数据可随时用 Bangumi 导出的 CSV 热更新。</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+
+  <section id="insight">
+    <div class="sec-head">
+      <h2>⛏ 数据洞察</h2>
+      <span class="n" id="insightN"></span>
+    </div>
+    <div class="insights">
+
+      <div class="panel">
+        <h3>口味命中 · 标签篇</h3>
+        <p class="cap">出现 ≥8 次的标签，按「含此标签作品的均分 − 我的总体均分」排序</p>
+        <div id="tagHits"></div>
+      </div>
+
+      <div class="panel">
+        <h3>与 Bangumi 大众的分歧</h3>
+        <p class="cap" id="diffCap"></p>
+        <div class="diffgrid" id="diffGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>制作公司好感度</h3>
+        <p class="cap">看过 ≥3 部的公司，按我的均分排序</p>
+        <div class="studios" id="studios"></div>
+      </div>
+
+      <div class="panel">
+        <h3>追番节奏</h3>
+        <p class="cap">按放送年份：柱为标记数量，金点为我的均分（5–10 分映射）</p>
+        <div class="trend" id="trend"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="top10">
+    <div class="sec-head">
+      <h2>✨ 心中的神作</h2>
+      <span class="n">我打过满分且写过长评的作品，按长评篇幅排序</span>
+    </div>
+    <div class="tops" id="tops"></div>
+  </section>
+
+  <section id="watching">
+    <div class="sec-head">
+      <h2>▶ 正在看</h2>
+      <span class="n" id="watchingN"></span>
+      <a class="more" href="#all" onclick="setState({status:'在看'})">查看全部在看 →</a>
+    </div>
+    <div class="scrolly" id="watchingRow"></div>
+  </section>
+
+  <section id="all">
+    <div class="sec-head">
+      <h2>🗂 全部收藏</h2>
+      <span class="n" id="allN"></span>
+    </div>
+    <div class="filters">
+      <div class="pills" id="statusPills"></div>
+      <span class="sepline"></span>
+      <div class="pills" id="typePills"></div>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa3c0" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        <input id="q" type="search" placeholder="搜标题、日文名或标签，如：百合、SHAFT…">
+      </div>
+      <select id="sort">
+        <option value="score">按我的评分</option>
+        <option value="year">按放送年份</option>
+        <option value="updated">按标记时间</option>
+        <option value="rank">按 Bangumi 排名</option>
+        <option value="name">按名称</option>
+      </select>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>追番手帐</b> · <span id="footMeta"></span><br>
+    数据来自 <a href="https://bgm.tv" target="_blank" rel="noopener">Bangumi 番组计划</a> 收藏导出 · 封面在浏览器中尝试从 Bangumi 公共 API 加载，失败自动回退本地渐变封面。<br>
+    更新数据：点右上角「数据管理」拖入新 CSV 即可（本机生效），或把导出的 data.js 提交到仓库（全站生效）· <a href="../">回到银之庭手记 ↗</a>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="mask" onclick="closeModal()"></div>
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal()">✕</button>
+    <div class="mhead">
+      <div class="mcover" id="mCover"><span class="wm"></span><div class="bg"></div></div>
+      <div class="mtitle">
+        <h2 id="mTitle"></h2>
+        <p class="jp" id="mJp"></p>
+        <span class="bdg" id="mStatus"></span>
+        <div class="my" id="mScore"></div>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="mmeta" id="mMeta"></div>
+      <div class="mtags" id="mTags"></div>
+      <div class="mcomment" id="mComment" hidden><span class="lb">我的长评</span><span id="mCommentTxt"></span></div>
+      <a class="mlink" id="mLink" target="_blank" rel="noopener">在 Bangumi 查看详情 ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal mgr" id="mgr">
+  <div class="mask" onclick="closeMgr()"></div>
+  <div class="mbox">
+    <button class="mclose" onclick="closeMgr()">✕</button>
+    <div class="mhead"><div class="mtitle"><h2>数据管理</h2>
+      <p class="jp" style="margin-top:6px">用 Bangumi 导出的收藏 CSV 随时更新这本手帐，无需改代码</p></div></div>
+    <div class="mbody">
+      <div class="meta-row">
+        <div class="minfo"><b id="mgrSource"></b><span id="mgrWhen"></span></div>
+        <div class="minfo"><b id="mgrCount"></b><span>当前数据条数</span></div>
+      </div>
+      <div class="drop" id="drop">
+        <b>把 Bangumi 导出的 CSV 拖到这里</b><br>或点击选择文件（标题行需包含「中文/状态」等列）
+        <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="exportData()">⬇ 导出当前 data.js</button>
+        <button class="btn" onclick="exportCSV()">⬇ 导出当前 CSV</button>
+        <button class="btn warn" onclick="resetData()">↺ 恢复内置数据</button>
+      </div>
+      <p class="err" id="mgrErr"></p>
+      <p class="hint">
+        · 导入的 CSV 存在浏览器本地（localStorage），只在本机生效；想让线上全站更新，请「导出 data.js」后覆盖仓库 <code>anime/data.js</code> 并 push。<br>
+        · Bangumi 导出路径：登录 bgm.tv → 「我的 Bangumi」→ 收藏管理 → 导出 CSV（或使用第三方导出工具）。
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="data-gz-1.js"></script>
+<script src="data-gz-2.js"></script>
+<script src="data-gz-3.js"></script>
+<script src="data-gz-4.js"></script>
+<script src="data-gz-5.js"></script>
+<script>
+/* ================= 数据装载：优先 data.js（明文），其次 data-gz-*.js（gzip+base64 分片），最后 localStorage 导入数据 ================= */
+const LS_KEY = "journal.data.v1";
+let DATA = null, R = [], byId = new Map(), STATS = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function decodeGz(){
+  const parts = window.JOURNAL_GZ_PARTS || [];
+  if (!parts.length) return null;
+  const bin = atob(parts.join(""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+async function initData(){
+  try { DATA = window.JOURNAL_DATA || await decodeGz(); }
+  catch(e){ console.error("内置数据解码失败：", e); }
+  if (!DATA) DATA = {generatedAt:"", source:"内置", records:[]};
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (saved && Array.isArray(saved.records) && saved.records.length){
+      DATA = saved; DATA._imported = true;
+    }
+  } catch(e){}
+  R = DATA.records;
+  byId = new Map(R.map(r => [r.id, r]));
+  STATS = computeStats();
+  boot();
+}
+
+/* ================= 工具 ================= */
+const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
+function badgeCls(s){
+  return s==="在看"||s==="在读"||s==="在玩" ? "b-watching"
+    : s==="想看"||s==="想读"||s==="想玩" ? "b-want"
+    : s==="搁置" ? "b-paused"
+    : s==="抛弃" ? "b-dropped" : "b-watched";
+}
+function stars(m){ return m > 0 ? "★".repeat(m) + "☆".repeat(10-m) : "未评分"; }
+function hue(id){ let h = 0; for (const c of String(id)) h = (h*31 + c.charCodeAt(0)) % 360; return h; }
+function coverStyle(id){ const h = hue(id); return `--pc:linear-gradient(150deg,hsl(${h},38%,26%),hsl(${(h+70)%360},45%,16%))`; }
+const fmt1 = v => (v>0?"+":"") + v.toFixed(2);
+
+/* 制作公司映射（Bangumi 标签写法 → 展示名） */
+const STUDIO_MAP = {
+  "SHAFT":"SHAFT","A-1Pictures":"A-1 Pictures","J.C.STAFF":"J.C.STAFF","CloverWorks":"CloverWorks","SUNRISE":"SUNRISE",
+  "MADHouse":"MADHouse","P.A.WORKS":"P.A. Works","MAPPA":"MAPPA","OLM":"OLM","TOHOanimationSTUDIO":"东宝动画",
+  "Passione":"Passione","TRIGGER":"TRIGGER","WHITEFOX":"White Fox","LIDENFILMS":"Liden Films","StudioBind":"Studio Bind",
+  "WITSTUDIO":"WIT STUDIO","projectNo.9":"project No.9","Feel.":"feel.","BiburyAnimationStudios":"Bibury",
+  "SILVERLINK.":"SILVER LINK","CygamesPictures":"CygamesPictures","StudioKAI":"Studio Kai","Production.I.G":"Production I.G",
+  "ProductionI.G":"Production I.G","KINEMACITRUS":"KINEMA CITRUS","LapinTrack":"Lapin Track","BONES":"BONES",
+  "studiodeen":"Studio DEEN","ScienceSARU":"Science SARU","Engi":"ENGI","SHIN-EI":"SHIN-EI动画","TROYCA":"TROYCA",
+  "YostarPictures":"Yostar Pictures","Lerche":"Lerche","ufotable":"ufotable","Diomedéa":"Diomedéa",
+  "STUDIOPUYUKAI":"Studio Puyukai","SevenArcs":"Seven Arcs","Khara":"Khara","ZERO-G":"ZERO-G","PINEJAM":"PINE JAM",
+  "StudioColorido":"Studio Colorido","ZEXCS":"ZEXCS","CONNECT":"CONNECT","BrainsBase":"Brains Base",
+  "davidproduction":"david production","TelecomAnimationFilm":"Telecom Animation","BRIDGE":"Bridge","ROLL2":"ROLL2",
+  "FelixFilm":"Felix Film","Soigne":"Soigne","8bit":"8bit","ENISHIYA":"ENISHIYA","orange":"orange","AIC":"AIC",
+  "studioMOTHER":"Studio Mother","Actas":"Actas","StudioComet":"Studio Comet","studioFlood":"studio Flood",
+  "HoodsEntertainment":"Hoods Entertainment","Studio3Hz":"Studio 3Hz","Studio五组":"Studio 五组","旭production":"旭Production",
+  "京阿尼":"京都动画","京都动画":"京都动画","动画工房":"动画工房"
+};
+
+/* 标签分析要排除的非口味标签：年份/季度、形式、公司 */
+const NOISE_TAG = t => /^\d{4}(年\d{1,2}月)?$/.test(t) || /^\d{4}年?$/.test(t)
+  || ["TV","WEB","OVA","剧场版","短片","SP","PV","MV","泡面番","动画短片","3D"].includes(t)
+  || STUDIO_MAP.hasOwnProperty(t);
+
+/* ================= 卡片渲染 ================= */
+function cardHTML(r, small){
+  const pct = (r.w && r.e) ? Math.min(100, Math.round(r.w / r.e * 100)) : 0;
+  return `<article class="card" data-id="${r.id}" ${small?'style="min-width:118px"':''}>
+    <div class="poster" data-id="${r.id}" style="${coverStyle(r.id)}">
+      <div class="bg"></div>
+      <span class="wm">${esc(r.t.slice(0,1))}</span>
+      <span class="badge ${badgeCls(r.s)}">${esc(r.s)}</span>
+      ${pct ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ""}
+      <div class="pinfo">
+        <div class="pt">${esc(r.t)}</div>
+        <div class="ps">${stars(r.m)}<span class="by">${r.dy || ""}</span></div>
+      </div>
+    </div>
+    <div class="meta"><span>${r.dy || "—"}</span><span class="tg">${r.tg.slice(0,3).map(esc).join(" · ")}</span></div>
+  </article>`;
+}
+function bindCards(root){
+  root.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => openModal(+c.dataset.id)));
+  root.querySelectorAll(".poster").forEach(p => hydrate(p, +p.dataset.id));
+}
+
+/* ================= 封面渐进增强 ================= */
+const coverCache = (() => { try { return JSON.parse(localStorage.getItem("bgmCover") || "{}"); } catch(e){ return {}; } })();
+function saveCoverCache(){ try { localStorage.setItem("bgmCover", JSON.stringify(coverCache)); } catch(e){} }
+const pending = new Set(); let inFlight = 0; const queue = [];
+function pump(){
+  while (inFlight < 4 && queue.length){
+    const {id, el} = queue.shift(); inFlight++;
+    fetch(`https://api.bgm.tv/v0/subjects/${id}`, {headers:{"User-Agent":"anime-diary/1.0"}})
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(d => { const img = d.images && (d.images.common || d.images.large);
+        if (img){ coverCache[id] = img; saveCoverCache(); applyCover(el, id); } })
+      .catch(() => { coverCache[id] = 0; saveCoverCache(); })
+      .finally(() => { inFlight--; pending.delete(id); pump(); });
+  }
+}
+function applyCover(el, id){
+  if (!el) return; const url = coverCache[id]; if (!url) return;
+  const bg = el.querySelector(".bg"); if (!bg) return;
+  bg.style.backgroundImage = `url("${url}")`; bg.classList.add("on"); el.classList.add("has-img");
+}
+const io = new IntersectionObserver(entries => {
+  for (const en of entries){
+    if (!en.isIntersecting) continue;
+    const el = en.target; io.unobserve(el);
+    const id = +el.dataset.id;
+    if (coverCache[id] === 0) continue;
+    if (coverCache[id]) { applyCover(el, id); continue; }
+    if (pending.has(id)) continue;
+    pending.add(id); queue.push({id, el}); pump();
+  }
+}, {rootMargin: "160px"});
+function hydrate(el, id){
+  if (coverCache[id]) applyCover(el, id);
+  else if (coverCache[id] !== 0) io.observe(el);
+}
+
+/* ================= 统计与洞察（全部由数据实时计算，导入新数据后同样生效） ================= */
+function computeStats(){
+  const scored = R.filter(r => r.m > 0);
+  const anime = R.filter(r => r.y === "动画");
+  return {
+    total: R.length, anime: anime.length,
+    watching: R.filter(r => r.s === "在看").length,
+    scored: scored.length, comments: R.filter(r => r.c).length,
+    avg: +mean(scored.map(r => r.m)).toFixed(2),
+    avgAll: +mean(scored.map(r => r.m)).toFixed(2),
+    globalAvg: mean(scored.map(r => r.m)),
+  };
+}
+/* --- 面板 1：标签命中 --- */
+function renderTagHits(){
+  const scored = R.filter(r => r.m > 0);
+  const agg = {};
+  scored.forEach(r => r.tg.forEach(t => {
+    if (NOISE_TAG(t)) return;
+    (agg[t] ??= {n:0, s:0}); agg[t].n++; agg[t].s += r.m;
+  }));
+  const list = Object.entries(agg).filter(([t,v]) => v.n >= 8)
+    .map(([t,v]) => ({t, n:v.n, d:v.s/v.n - STATS.globalAvg}))
+    .sort((a,b) => b.d - a.d);
+  const top = list.slice(0, 6), bot = list.slice(-6).reverse();
+  const maxD = Math.max(0.4, ...list.map(x => Math.abs(x.d)));
+  const row = x => {
+    const up = x.d >= 0, w = Math.min(50, Math.abs(x.d)/maxD*50);
+    return `<div class="tagline" title="${esc(x.t)} · ${x.n} 部 · Δ均分 ${fmt1(x.d)}">
+      <span class="nm">${esc(x.t)}</span>
+      <span class="rail"><span class="bar ${up?'up':'dn'}" style="width:${w}%"></span></span>
+      <span class="dv ${up?'up':'dn'}">${fmt1(x.d)}</span></div>`;
+  };
+  $("#tagHits").innerHTML = top.map(row).join("") + `<div style="height:8px"></div>` + bot.map(row).join("");
+}
+
+/* --- 面板 2：与大众分歧 --- */
+function renderDiff(){
+  const both = R.filter(r => r.m > 0 && r.b > 0);
+  const strict = mean(both.map(r => r.m - r.b));
+  $("#diffCap").textContent = both.length
+    ? `共 ${both.length} 部可比 · 你比 Bangumi 大众平均${strict>=0?"高":"低"} ${Math.abs(strict).toFixed(2)} 分${strict<0?"（毒舌系观众）":""}`
+    : "暂无可比数据";
+  const over = [...both].sort((a,b) => (b.m-b.b)-(a.m-a.b)).slice(0,6);
+  const under = [...both].sort((a,b) => (a.m-a.b)-(b.m-b.b)).slice(0,6);
+  const row = r => `<div class="drow"><span class="t" data-id="${r.id}" title="${esc(r.t)}">${esc(r.t)}</span>
+    <span class="sc">我${r.m}/大众${r.b}</span><span class="diff ${r.m-r.b>=0?'pos':'neg'}">${fmt1(r.m-r.b)}</span></div>`;
+  $("#diffGrid").innerHTML =
+    `<div><h4>▲ 被我低估的宝藏</h4>${over.map(row).join("")}</div>` +
+    `<div><h4>▼ 我不买账的热门</h4>${under.map(row).join("")}</div>`;
+  $("#diffGrid").querySelectorAll(".t").forEach(t => t.addEventListener("click", () => openModal(+t.dataset.id)));
+}
+
+/* --- 面板 3：制作公司 --- */
+function renderStudios(){
+  const agg = {};
+  R.forEach(r => r.tg.forEach(t => {
+    const nm = STUDIO_MAP[t]; if (!nm) return;
+    (agg[nm] ??= {n:0, s:0, c:0}); agg[nm].n++;
+    if (r.m > 0){ agg[nm].s += r.m; agg[nm].c++; }
+  }));
+  const list = Object.entries(agg).filter(([k,v]) => v.c >= 3)
+    .map(([k,v]) => ({k, n:v.n, c:v.c, avg:v.s/v.c}))
+    .sort((a,b) => b.avg - a.avg);
+  const maxA = Math.max(8, ...list.map(x => x.avg));
+  $("#studios").innerHTML = list.map((x,i) => `
+    <div class="strow ${i<3?'top':''}" title="${esc(x.k)} · 评分 ${x.c} 部 / 收藏 ${x.n} 部 · 均分 ${x.avg.toFixed(2)}">
+      <span class="nm">${esc(x.k)}</span>
+      <span class="rail"><span class="bar" style="width:${(x.avg-4)/(maxA-4)*100}%"></span></span>
+      <span class="av">${x.avg.toFixed(1)}</span><span class="cnt">${x.c}部</span>
+    </div>`).join("");
+}
+
+/* --- 面板 4：追番节奏 --- */
+function renderTrend(){
+  const byYear = {};
+  R.forEach(r => { if (r.dy >= 2015 && r.dy <= 2027){ (byYear[r.dy] ??= []).push(r); } });
+  const years = Object.keys(byYear).map(Number).sort();
+  const maxN = Math.max(...years.map(y => byYear[y].length));
+  $("#trend").innerHTML = years.map(y => {
+    const rs = byYear[y], n = rs.length, avg = mean(rs.filter(r=>r.m>0).map(r => r.m));
+    const dotTop = avg ? Math.max(0, Math.min(100, (10 - avg) / 5 * 100)) : null;
+    return `<div class="tcol" title="${y} 年 · ${n} 部 · 我的均分 ${avg ? avg.toFixed(2) : "—"}">
+      ${dotTop !== null ? `<span class="dot" style="margin-bottom:${dotTop}px"></span>` : ""}
+      <i style="height:${n/maxN*70}px"></i><b>${String(y).slice(2)}</b></div>`;
+  }).join("");
+
+  const watched = R.filter(r => r.g === "看过");
+  const completable = watched.filter(r => r.e > 0);
+  const completion = completable.length ? mean(completable.map(r => Math.min(1, r.w/r.e))) : 0;
+  const dropRate = R.length ? R.filter(r => r.g === "抛弃").length / R.length : 0;
+  const comments = R.filter(r => r.c);
+  const avgLen = comments.length ? Math.round(mean(comments.map(r => r.c.length))) : 0;
+  $("#chips").innerHTML = `
+    <span class="chip">平均完结率 <b>${(completion*100).toFixed(0)}%</b></span>
+    <span class="chip">弃番率 <b>${(dropRate*100).toFixed(1)}%</b></span>
+    <span class="chip">长评均长 <b>${avgLen}</b> 字</span>
+    <span class="chip">最长长评 <b>${comments.length ? Math.max(...comments.map(r => r.c.length)) : 0}</b> 字</span>`;
+  $("#insightN").textContent = `基于 ${R.length} 条记录实时计算`;
+}
+
+/* ================= Hero / 十佳 / 在看 ================= */
+function renderHero(){
+  $("#heroStats").innerHTML = [
+    ["收录作品", STATS.total, "部", "藏"],
+    ["动画收藏", STATS.anime, "部", "动"],
+    ["写过评分", `${STATS.avg} 分`, `共 ${STATS.scored} 部`, "评"],
+    ["长评", STATS.comments, "篇", "墨"],
+  ].map(([l,v,u,wm]) => `<div class="hstat"><b>${v}</b><span>${l} · ${u}</span><i>${wm}</i></div>`).join("");
+}
+function renderTops(){
+  const tens = R.filter(r => r.m === 10 && r.c).sort((a,b) => b.c.length - a.c.length).slice(0,10);
+  $("#tops").innerHTML = tens.map((r,i) => `
+    <div class="top" data-id="${r.id}">
+      <span class="rank">${String(i+1).padStart(2,"0")}</span>
+      <h4>${esc(r.t)}</h4>
+      <div class="sc">★★★★★★★★★★ ${r.dy||""}${r.e?` · ${r.e}话`:""}</div>
+      <q>${esc(r.c)}</q>
+    </div>`).join("") || `<p class="empty">暂无满分长评数据</p>`;
+  $("#tops").querySelectorAll(".top").forEach(t => t.addEventListener("click", () => openModal(+t.dataset.id)));
+}
+function renderWatching(){
+  const list = R.filter(r => r.s === "在看").sort((a,b) => b.up.localeCompare(a.up)).slice(0, 41);
+  $("#watchingN").textContent = `${list.length} 部`;
+  $("#watchingRow").innerHTML = list.map(r => cardHTML(r, true)).join("") || `<p class="empty">暂无在看记录</p>`;
+  bindCards($("#watchingRow"));
+}
+
+/* ================= 筛选 ================= */
+const TYPES = ["全部","动画","书籍","游戏","音乐","三次元"];
+const STATUS_ORDER = ["全部","在看","看过","想看","搁置","抛弃"];
+const state = { status: "全部", type: "全部", q: "", sort: "score" };
+function setState(patch){
+  Object.assign(state, patch);
+  $("#q").value = state.q;
+  renderFilters(); renderGrid();
+  if (patch.status) location.hash = "#all";
+}
+window.setState = setState;
+function renderFilters(){
+  const base = r => state.type === "全部" || r.y === state.type;
+  $("#statusPills").innerHTML = STATUS_ORDER.map(st => {
+    const c = st === "全部" ? R.filter(base).length : R.filter(r => base(r) && r.g === st).length;
+    return `<span class="pill ${state.status===st?'on':''}" data-st="${st}">${st}<span class="c">${c}</span></span>`;
+  }).join("");
+  const typesNow = [...TYPES];
+  $("#typePills").innerHTML = typesNow.map(t => {
+    const c = t === "全部" ? R.length : R.filter(r => r.y === t).length;
+    return `<span class="pill ${state.type===t?'on':''}" data-tp="${t}">${t}<span class="c">${c}</span></span>`;
+  }).join("");
+  $("#statusPills").querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setState({status: p.dataset.st})));
+  $("#typePills").querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setState({type: p.dataset.tp})));
+  $("#allN").textContent = `${R.length} 部作品`;
+}
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  const list = R.filter(r =>
+    (state.type === "全部" || r.y === state.type) &&
+    (state.status === "全部" || r.g === state.status) &&
+    (!q || r.t.toLowerCase().includes(q) || (r.j||"").toLowerCase().includes(q) || r.tg.some(t => t.toLowerCase().includes(q)))
+  );
+  const cmp = {
+    score: (a,b) => (b.m - a.m) || (b.b - a.b),
+    year:  (a,b) => (b.dy - a.dy) || (b.m - a.m),
+    updated: (a,b) => b.up.localeCompare(a.up),
+    rank:  (a,b) => ((a.rk||1e9) - (b.rk||1e9)),
+    name:  (a,b) => a.t.localeCompare(b.t, "zh"),
+  }[state.sort];
+  return list.sort(cmp);
+}
+function renderGrid(){
+  const list = filtered();
+  $("#count").textContent = `筛选出 ${list.length} 部`;
+  if (!list.length){ $("#grid").innerHTML = `<div class="empty">没有匹配的作品，换个关键词试试～</div>`; return; }
+  $("#grid").innerHTML = list.map(r => cardHTML(r)).join("");
+  bindCards($("#grid"));
+}
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
+
+/* ================= 弹窗 ================= */
+function openModal(id){
+  const r = byId.get(id); if (!r) return;
+  const cv = $("#mCover");
+  cv.style = coverStyle(r.id);
+  cv.querySelector(".wm").textContent = r.t.slice(0,1);
+  const bg = cv.querySelector(".bg");
+  bg.style.backgroundImage = ""; bg.classList.remove("on");
+  if (coverCache[r.id]) applyCover(cv, r.id);
+  else if (coverCache[r.id] !== 0 && !pending.has(r.id)) { pending.add(r.id); queue.push({id: r.id, el: cv}); pump(); }
+  $("#mTitle").textContent = r.t;
+  $("#mJp").textContent = r.j || "";
+  $("#mStatus").textContent = r.s;
+  $("#mStatus").className = "bdg " + badgeCls(r.s);
+  $("#mScore").textContent = r.m > 0 ? "我的评分 " + stars(r.m) + `（${r.m} / 10）` : "未评分";
+  const pct = r.e ? Math.round(r.w / r.e * 100) : 0;
+  $("#mMeta").innerHTML = [
+    ["放送日期", r.d || "未知"],
+    ["观看进度", r.e ? `${r.w} / ${r.e} 话` + (pct ? `（${pct}%）` : "") : (r.w ? `${r.w} 话` : "—")],
+    ["Bangumi 评分", r.b ? `${r.b}（排名 ${r.rk || "—"}）` : "暂无"],
+  ].map(([k,v]) => `<div class="mm"><b>${esc(v)}</b><span>${k}</span></div>`).join("");
+  $("#mTags").innerHTML = r.tg.map(t => `<span class="mtag">${esc(t)}</span>`).join("");
+  $("#mTags").querySelectorAll(".mtag").forEach(t => t.addEventListener("click", () => {
+    closeModal(); location.hash = "#all"; setState({q: t.textContent, status: "全部", type: "全部"});
+  }));
+  const hasC = !!r.c;
+  $("#mComment").hidden = !hasC;
+  if (hasC) $("#mCommentTxt").textContent = r.c;
+  $("#mLink").href = r.u;
+  $("#modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(){ $("#modal").classList.remove("open"); document.body.style.overflow = ""; }
+window.openModal = openModal; window.closeModal = closeModal;
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeModal(); closeMgr(); } });
+
+/* ================= 数据管理 ================= */
+function openMgr(){
+  $("#mgrSource").textContent = DATA._imported ? "本机导入的 CSV" : (DATA.source || "内置数据");
+  $("#mgrWhen").textContent = (DATA._imported ? "导入于 " : "生成于 ") + (DATA.generatedAt || "—");
+  $("#mgrCount").textContent = R.length + " 条";
+  $("#mgrErr").classList.remove("show");
+  $("#mgr").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeMgr(){ $("#mgr").classList.remove("open"); if(!$("#modal").classList.contains("open")) document.body.style.overflow = ""; }
+window.openMgr = openMgr; window.closeMgr = closeMgr;
+
+const CSV_COLS = ["ID","网址","类型","中文","日文","放送","排名","评分","话数","看到","状态","标签","我的评价","我的简评","私密","更新时间"];
+const GROUPS = {"在看":["在看","在读","在玩"],"看过":["看过","读过","玩过","听过"],"想看":["想看","想读","想玩"],"搁置":["搁置"],"抛弃":["抛弃"]};
+const toInt = s => /^\d+$/.test((s||"").trim()) ? +s.trim() : 0;
+const toF = s => { const v = parseFloat((s||"").trim()); return isFinite(v) ? Math.round(v*10)/10 : 0; };
+
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){
+      if (ch === '"'){ if (text[i+1] === '"'){ field += '"'; i++; } else q = false; }
+      else field += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ","){ row.push(field); field = ""; }
+    else if (ch === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+    else if (ch !== "\r") field += ch;
+  }
+  if (field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function csvToRecords(text){
+  const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== ""));
+  if (!rows.length) throw "CSV 是空的";
+  const head = rows[0].map(h => h.trim());
+  const idx = {}; CSV_COLS.forEach(c => idx[c] = head.indexOf(c));
+  if (idx["中文"] < 0 && idx["日文"] < 0) throw "缺少「中文 / 日文」标题列，请确认是 Bangumi 导出的 CSV";
+  if (idx["状态"] < 0) throw "缺少「状态」列，请确认是 Bangumi 导出的 CSV";
+  const g = r => (r[idx["标签"]] || "").split(/\s+/).filter(Boolean).slice(0,8);
+  return rows.slice(1).map(arr => {
+    const get = c => idx[c] >= 0 ? (arr[idx[c]] || "").trim() : "";
+    const status = get("状态");
+    const cn = get("中文"), jp = get("日文");
+    const title = cn || jp;
+    if (!title) return null;
+    return {
+      id: toInt(get("ID")), t: title, j: (cn && jp && jp !== cn) ? jp : "",
+      y: get("类型"), s: status,
+      g: Object.keys(GROUPS).find(k => GROUPS[k].includes(status)) || "看过",
+      m: toInt(get("我的评价")), e: toInt(get("话数")), w: toInt(get("看到")),
+      d: get("放送"), dy: toInt((get("放送")||"").slice(0,4)),
+      c: get("我的简评"), u: get("网址"), rk: toInt(get("排名")), b: toF(get("评分")),
+      tg: g(arr), up: (get("更新时间")||"").slice(0,10),
+    };
+  }).filter(Boolean);
+}
+function importCSV(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const records = csvToRecords(reader.result);
+      if (!records.length) throw "没有解析到任何记录";
+      localStorage.setItem(LS_KEY, JSON.stringify({generatedAt: new Date().toISOString().slice(0,10), source: file.name, records}));
+      location.reload();
+    } catch (err){
+      const e = $("#mgrErr"); e.textContent = "导入失败：" + err; e.classList.add("show");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+const drop = $("#drop"), fileInput = $("#csvFile");
+drop.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => { if (fileInput.files[0]) importCSV(fileInput.files[0]); });
+["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) importCSV(f); });
+window.resetData = () => { if (confirm("确定清除本机导入的数据、恢复为仓库内置数据吗？")){ localStorage.removeItem(LS_KEY); location.reload(); } };
+
+function download(name, content, mime){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+window.exportData = () => {
+  const out = {generatedAt: DATA.generatedAt || new Date().toISOString().slice(0,10), source: DATA._imported ? "本机导入" : DATA.source, records: R};
+  download("data.js", "window.JOURNAL_DATA = " + JSON.stringify(out).replace(/<\//g, "<\\/") + ";\n", "text/javascript");
+};
+window.exportCSV = () => {
+  const cols = CSV_COLS;
+  const q = v => { v = v ?? ""; return /[",\n]/.test(v) ? '"' + String(v).replace(/"/g,'""') + '"' : v; };
+  const lines = [cols.join(",")].concat(R.map(r => [
+    r.id, r.u, r.y, r.t, r.j, r.d, r.rk || "", r.b || "", r.e || "", r.w || "", r.s,
+    r.tg.join(" "), r.m || "", r.c, "", r.up
+  ].map(q).join(",")));
+  download("bangumi-export.csv", "\uFEFF" + lines.join("\n"), "text/csv");
+};
+
+/* ================= 启动 ================= */
+function boot(){
+  renderHero(); renderTagHits(); renderDiff(); renderStudios(); renderTrend();
+  renderTops(); renderWatching(); renderFilters(); renderGrid();
+  $("#footMeta").textContent = `${DATA._imported ? "本机导入" : "内置"}数据 ${R.length} 条 · 生成于 ${DATA.generatedAt || "—"}`;
+}
+initData();
+</script>
+</body>
+</html>
