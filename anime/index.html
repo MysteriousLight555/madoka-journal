@@ -269,10 +269,121 @@ footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
   .tagline .nm{width:70px}
   .strow .nm{width:96px}
 }
+
+/* ================= 精致化覆盖层 ================= */
+html{scrollbar-color:#2a3050 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a4370,#232a4a);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(255,122,162,.35);color:#fff}
+
+/* 背景 */
+body::before{display:none}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  background:radial-gradient(900px 600px at 80% -10%,rgba(157,123,255,.14),transparent 60%),
+             radial-gradient(800px 600px at -10% 40%,rgba(255,122,162,.09),transparent 60%),
+             radial-gradient(600px 500px at 60% 110%,rgba(92,214,255,.07),transparent 60%),
+             var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.32;will-change:transform}
+.bg .o1{width:520px;height:520px;left:-120px;top:-80px;background:#9d7bff;animation:float1 26s ease-in-out infinite alternate}
+.bg .o2{width:460px;height:460px;right:-100px;top:30%;background:#ff7aa2;opacity:.22;animation:float2 31s ease-in-out infinite alternate}
+.bg .o3{width:420px;height:420px;left:35%;bottom:-180px;background:#5cd6ff;opacity:.16;animation:float3 36s ease-in-out infinite alternate}
+.bg .noise{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes float1{to{transform:translate(120px,80px) scale(1.15)}}
+@keyframes float2{to{transform:translate(-140px,-60px) scale(1.1)}}
+@keyframes float3{to{transform:translate(100px,-90px) scale(1.2)}}
+
+/* 面板：毛玻璃 + hover 光晕 */
+.panel,.oshi-g,.hstat,.top{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px -18px rgba(0,0,0,.6);transition:border-color .35s,box-shadow .35s,transform .35s}
+.panel:hover,.oshi-g:hover{border-color:rgba(157,123,255,.35);box-shadow:0 16px 44px -20px rgba(157,123,255,.45)}
+.panel h3{display:flex;align-items:center;gap:8px}
+.panel h3::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--grad)}
+
+/* Hero */
+.hero{position:relative}
+.hero h1{background:linear-gradient(90deg,#ff7aa2,#9d7bff 35%,#5cd6ff 65%,#ff7aa2);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 9s ease-in-out infinite alternate}
+.hero h1 em{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes flow{to{background-position:100% 0}}
+.hero .kicker{display:flex;align-items:center;gap:12px}
+.hero .kicker::before{content:"";width:28px;height:1px;background:var(--pink)}
+.persona{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));backdrop-filter:blur(10px);box-shadow:0 10px 30px -20px rgba(0,0,0,.6)}
+.persona::before{content:"❝";position:absolute;right:14px;top:-6px;font-size:44px;color:rgba(255,122,162,.18);font-family:Georgia,serif}
+
+/* 区块标题 */
+.sec-head h2{position:relative;padding-left:14px}
+.sec-head h2::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--grad)}
+
+/* 滚动浮现 */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* KPI */
+.kpi{position:relative;overflow:hidden;transition:transform .3s,background .3s}
+.kpi:hover{transform:translateY(-3px);background:rgba(255,255,255,.06)}
+.kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--grad);opacity:0;transition:opacity .3s}
+.kpi:hover::after{opacity:.8}
+
+/* 卡片 */
+.poster{transition:transform .4s ease,box-shadow .4s ease}
+.card:hover .poster{transform:scale(1.025)}
+.poster .bc{position:absolute;top:8px;left:8px;z-index:3;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;background:rgba(255,198,92,.9);color:#3a2a00}
+
+/* 神作殿堂 */
+.hall{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.hf{grid-column:span 2;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:22px;padding:22px;cursor:pointer;background:linear-gradient(135deg,rgba(255,122,162,.10),rgba(157,123,255,.08) 60%,rgba(92,214,255,.06));border:1px solid rgba(255,255,255,.1);border-radius:20px;backdrop-filter:blur(12px);position:relative;overflow:hidden;transition:.35s}
+.hf:hover{transform:translateY(-3px);border-color:rgba(255,122,162,.45);box-shadow:0 20px 50px -22px rgba(255,122,162,.45)}
+.hf::before{content:"01";position:absolute;right:-10px;bottom:-34px;font-size:150px;font-weight:900;color:rgba(255,255,255,.04);letter-spacing:-8px}
+.hf .poster{aspect-ratio:3/4;height:100%;max-height:360px}
+.hf .htext{min-width:0;display:flex;flex-direction:column}
+.hf .rk{font-size:11px;letter-spacing:4px;color:var(--pink);font-weight:700}
+.hf h3{font-size:22px;font-weight:800;margin:8px 0 4px;line-height:1.35}
+.hf .meta{font-size:12px;color:var(--faint);margin-bottom:10px}
+.hf q{font-size:13.5px;line-height:1.9;color:#d8ddf0;quotes:"「" "」";display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.hf .sc{margin-top:auto;padding-top:12px;font-size:11.5px;color:var(--gold);font-weight:700;letter-spacing:2px}
+.hc{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;position:relative;transition:.3s;min-width:0}
+.hc:hover{transform:translateY(-3px);border-color:rgba(255,122,162,.4)}
+.hc .rk{position:absolute;right:10px;top:4px;font-size:30px;font-weight:900;color:rgba(255,255,255,.06)}
+.hc .poster{aspect-ratio:3/4}
+.hc .htext{min-width:0}
+.hc h4{font-size:14.5px;font-weight:700;line-height:1.35;padding-right:34px;margin-bottom:4px}
+.hc .meta{font-size:11px;color:var(--faint);margin-bottom:6px}
+.hc q{font-size:12px;line-height:1.7;color:var(--dim);quotes:"「" "」";display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hc .sc{font-size:10.5px;color:var(--gold);font-weight:700;letter-spacing:2px;margin-top:4px}
+
+/* 我的推：照片卡 */
+.oshi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.ocard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border-radius:14px;border:1px solid transparent;transition:.25s;cursor:default;min-width:0}
+.ocard:hover{background:rgba(255,255,255,.05);border-color:rgba(255,122,162,.3);transform:translateY(-3px)}
+.ocard .ph{width:62px;height:62px;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,rgba(255,122,162,.4),rgba(157,123,255,.45));box-shadow:0 6px 18px -8px rgba(157,123,255,.6);transition:.3s}
+.ocard:hover .ph{box-shadow:0 10px 24px -8px rgba(255,122,162,.7)}
+.ocard .ph img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+.ocard .ph .mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ocard span{font-size:11px;color:var(--dim);text-align:center;line-height:1.3;overflow-wrap:anywhere;word-break:normal;padding:0 2px}
+
+/* 公司 logo */
+.strow .nm{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.stlogo{width:22px;height:22px;border-radius:6px;object-fit:cover;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);flex:none}
+.stlogo.mono{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--dim);background:rgba(157,123,255,.12)}
+
+/* 筛选：长评开关 */
+.pill.on.ghosted{background:rgba(255,198,92,.16);color:#ffdf9e;border-color:rgba(255,198,92,.4)}
+
+/* 弹窗动画 */
+.modal.open .mbox{animation:pop .28s ease-out}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media (max-width:860px){
+  .hall{grid-template-columns:1fr}
+  .hf{grid-template-columns:1fr;grid-column:span 1}
+  .hf .poster{max-height:300px;width:60%;margin:0 auto}
+  .oshi{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-
+<div class="bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><span class="noise"></span></div>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top">追番手帐</a>
@@ -379,7 +490,7 @@ footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
       <h2>✨ 心中的神作</h2>
       <span class="n">我打过满分且写过长评的作品，按长评篇幅排序</span>
     </div>
-    <div class="tops" id="tops"></div>
+    <div class="hall" id="tops"></div>
   </section>
 
   <section id="oshi">
@@ -388,9 +499,9 @@ footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
       <span class="n">艺人及组合 · 声优 · 配乐家</span>
     </div>
     <div class="oshi">
-      <div class="oshi-g"><h4>🎤 艺人及组合</h4><div id="oshiArtist"></div></div>
-      <div class="oshi-g"><h4>🎙 CV</h4><div id="oshiCV"></div></div>
-      <div class="oshi-g"><h4>🎼 配乐家</h4><div id="oshiComposer"></div></div>
+      <div class="oshi-g"><h4>🎤 艺人及组合</h4><div class="ogrid" id="oshiArtist"></div></div>
+      <div class="oshi-g"><h4>🎙 CV</h4><div class="ogrid" id="oshiCV"></div></div>
+      <div class="oshi-g"><h4>🎼 配乐家</h4><div class="ogrid" id="oshiComposer"></div></div>
     </div>
   </section>
 
@@ -412,17 +523,20 @@ footer a{color:var(--cyan);border-bottom:1px dotted rgba(92,214,255,.4)}
       <div class="pills" id="statusPills"></div>
       <span class="sepline"></span>
       <div class="pills" id="typePills"></div>
+      <span class="sepline"></span>
+      <span class="pill" id="pillComment" title="只显示写了长评的作品">✎ 有长评 <span class="c" id="cmtCount"></span></span>
     </div>
     <div class="tools">
       <div class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa3c0" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
-        <input id="q" type="search" placeholder="搜标题、日文名或标签，如：百合、SHAFT…">
+        <input id="q" type="search" placeholder="搜标题、日文名、标签或长评内容，如：百合、SHAFT、催泪…">
       </div>
       <select id="sort">
         <option value="score">按我的评分</option>
         <option value="year">按放送年份</option>
         <option value="updated">按标记时间</option>
         <option value="rank">按 Bangumi 排名</option>
+        <option value="comment">按长评长度</option>
         <option value="name">按名称</option>
       </select>
     </div>
@@ -594,6 +708,7 @@ function cardHTML(r, small){
       <div class="bg"></div>
       <span class="wm">${esc(r.t.slice(0,1))}</span>
       <span class="badge ${badgeCls(r.s)}">${esc(r.s)}</span>
+      ${r.c ? `<span class="bc">✎ 长评</span>` : ""}
       ${pct ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ""}
       <div class="pinfo">
         <div class="pt">${esc(r.t)}</div>
@@ -686,7 +801,25 @@ function renderKpis(){
     ["完结率", Math.round(s.completion*100), "%", `看过且填了进度 ${s.completionN} 部`],
     ["弃番率", r1(s.dropRate*100), "%", "抛弃 / 全部"],
     ["长评", s.comments, "篇", `均 ${s.commentAvgLen} 字`],
-  ].map(([l,v,u,note]) => `<div class="kpi"><span>${l}</span><b>${v}<small>${u}</small></b><i>${note}</i></div>`).join("");
+  ].map(([l,v,u,note]) => {
+    const n = parseFloat(String(v).replace(/[^\d.\-]/g, ""));
+    const prefix = String(v).startsWith("+") ? "+" : "";
+    const target = isFinite(n) ? n : null;
+    return `<div class="kpi"><span>${l}</span><b data-n="${target ?? ""}" data-p="${prefix}">${v}<small>${u}</small></b><i>${note}</i></div>`;
+  }).join("");
+  // 数字滚动
+  document.querySelectorAll(".kpi b[data-n]").forEach(b => {
+    const n = parseFloat(b.dataset.n); if (!n || !isFinite(n)) return;
+    const small = b.querySelector("small") ? b.querySelector("small").outerHTML : "";
+    const dec = (b.dataset.n.split(".")[1] || "").length;
+    const t0 = performance.now(), p = b.dataset.p;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      b.innerHTML = p + (n * e).toFixed(dec) + small;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
 /* --- 口味八维雷达 --- */
@@ -864,10 +997,15 @@ function renderStudios(){
   const maxA = Math.max(9, ...list.map(x => x.avg));
   $("#studios").innerHTML = list.map((x,i) => `
     <div class="strow ${i<3?'best':''}" title="${esc(x.k)} · 评分 ${x.c} 部 / 收藏 ${x.n} 部 · 均分 ${x.avg.toFixed(2)}">
-      <span class="nm">${esc(x.k)}</span>
+      <span class="nm">${esc(x.k)}${logoHTML(x.k)}</span>
       <span class="rail"><span class="bar" style="width:${((x.avg-5)/(maxA-5)*100).toFixed(1)}%"></span></span>
       <span class="av">${x.avg.toFixed(1)}</span><span class="cnt">${x.c}部</span>
     </div>`).join("");
+}
+function logoHTML(name){
+  const u = STUDIO_IMG[name];
+  if (!u) return `<span class="stlogo mono">${esc(name.replace(/[^A-Za-z一-龥]/g,"").slice(0,2))}</span>`;
+  return `<img class="stlogo" src="${u}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=\'stlogo mono\'>${esc(name.slice(0,2))}</span>'">`;
 }
 
 /* --- 篇幅偏好 + 长评字数 --- */
@@ -956,6 +1094,9 @@ function renderPersona(){
     `完结率 <b>${Math.round(STATS.completion*100)}%</b>，写下 <b>${STATS.comments}</b> 篇长评。`;
 }
 
+const PEOPLE_IMG = {"七音阿卡莉": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/154f38bf3866.jpg", "ClariS": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b704c6d3f220.jpg", "TrySail": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/42002e1e47a8.jpg", "Kalafina": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a644448a1d2d.jpg", "ReoNa": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7c16f6f6a530.jpg", "fhána": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/07eedc40b80f.jpg", "FictionJunction": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e9d35cc460b0.jpg", "ヨルシカ": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b6fb5310e370.jpg", "LiSA": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7e8d08d019c7.jpg", "和田光司": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6b85d44f6d30.jpg", "麻仓桃": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2a8e32e26faa.jpg", "伊藤美来": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6dc8133c2839.jpg", "石见舞菜香": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9fa5343282cc.jpg", "若山诗音": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cb43d6ec2293.jpg", "悠木碧": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/46b2638e37da.jpg", "松冈祯丞": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ac7754ea3c50.jpg", "大野柚布子": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/19cab8521560.jpg", "田中美海": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/03ceb3d3fdb0.jpg", "市之濑加那": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4cf04580e0a6.jpg", "梶浦由记": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5d7eefd99c57.jpg", "未知瑠": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/410c786f885c.jpg", "加藤达也": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7910ffb6c264.jpg", "桥本由香利": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1cbf8fb02bc4.jpg", "水月陵": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/81c41d1f0061.jpeg", "Kevin Penkin": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6e3db8ffa89f.jpg", "Evan Call": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cb2a45fd6003.jpg"};
+const STUDIO_IMG = PEOPLE_IMG;
+
 /* ================= 我的推 ================= */
 const OSHI = {
   artist: ["七音阿卡莉","ClariS","TrySail","Kalafina","ReoNa","fhána","箱庭Lily","FictionJunction","ヨルシカ","LiSA","和田光司"],
@@ -963,22 +1104,36 @@ const OSHI = {
   composer: ["梶浦由记","未知瑠","加藤达也","桥本由香利","神前晓","麻枝准","藤泽庆昌","井内启二","尾泽拓实","水月陵","Kevin Penkin","Evan Call"],
 };
 function renderOshi(){
-  const draw = (id, list) => { $(id).innerHTML = list.map(n => `<span class="ochip">${esc(n)}</span>`).join(""); };
+  const card = n => {
+    const u = PEOPLE_IMG[n];
+    return `<div class="ocard" title="${esc(n)}"><div class="ph"><span class="mono">${esc(n.slice(0,1))}</span>${u ? `<img src="${u}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</div><span>${esc(n)}</span></div>`;
+  };
+  const draw = (id, list) => { $(id).innerHTML = list.map(card).join(""); };
   draw("#oshiArtist", OSHI.artist); draw("#oshiCV", OSHI.cv); draw("#oshiComposer", OSHI.composer);
 }
 
 /* ================= Hero / 十佳 / 在看 ================= */
 function renderHero(){ renderPersona(); }
+function hallPoster(r){
+  return `<div class="poster" data-id="${r.id}" style="${coverStyle(r.id)}"><div class="bg"></div><span class="wm">${esc(r.t.slice(0,1))}</span><div class="pinfo"><div class="pt">${esc(r.t)}</div></div></div>`;
+}
 function renderTops(){
   const tens = R.filter(r => r.m === 10 && r.c).sort((a,b) => b.c.length - a.c.length).slice(0,10);
-  $("#tops").innerHTML = tens.map((r,i) => `
-    <div class="top" data-id="${r.id}">
-      <span class="rank">${String(i+1).padStart(2,"0")}</span>
-      <h4>${esc(r.t)}</h4>
-      <div class="sc">★★★★★★★★★★ ${r.dy||""}${r.e?` · ${r.e}话`:""}</div>
-      <q>${esc(r.c)}</q>
-    </div>`).join("") || `<p class="empty">暂无满分长评数据</p>`;
-  $("#tops").querySelectorAll(".top").forEach(t => t.addEventListener("click", () => openModal(+t.dataset.id)));
+  if (!tens.length){ $("#tops").innerHTML = `<p class="empty">暂无满分长评数据</p>`; return; }
+  const meta = r => `${r.dy || ""}${r.e ? ` · ${r.e} 话` : ""}${r.y === "动画" ? "" : " · " + r.y} · 长评 ${r.c.length} 字`;
+  const [f, ...rest] = tens;
+  let html = `<div class="hf" data-id="${f.id}">${hallPoster(f)}
+    <div class="htext"><span class="rk">NO.1 · 我心中的神作</span><h3>${esc(f.t)}</h3>
+      <div class="meta">${meta(f)}</div><q>${esc(f.c)}</q>
+      <div class="sc">★★★★★★★★★★　我的评分 10 / 10</div></div></div>`;
+  html += rest.map((r,i) => `<div class="hc" data-id="${r.id}">${hallPoster(r)}
+    <div class="htext"><span class="rk">${String(i+2).padStart(2,"0")}</span><h4>${esc(r.t)}</h4>
+      <div class="meta">${meta(r)}</div><q>${esc(r.c)}</q><div class="sc">★★★★★★★★★★ 10 / 10</div></div></div>`).join("");
+  $("#tops").innerHTML = html;
+  $("#tops").querySelectorAll("[data-id]").forEach(el => {
+    el.addEventListener("click", () => openModal(+el.dataset.id));
+    el.querySelectorAll(".poster").forEach(p => hydrate(p, +p.dataset.id));
+  });
 }
 function renderWatching(){
   const list = R.filter(r => r.s === "在看").sort((a,b) => b.up.localeCompare(a.up)).slice(0, 41);
@@ -990,7 +1145,7 @@ function renderWatching(){
 /* ================= 筛选 ================= */
 const TYPES = ["全部","动画","书籍","游戏","音乐","三次元"];
 const STATUS_ORDER = ["全部","在看","看过","想看","搁置","抛弃"];
-const state = { status: "全部", type: "全部", q: "", sort: "score", page: 1 };
+const state = { status: "全部", type: "全部", q: "", sort: "score", page: 1, hasComment: false };
 const PAGE = 60;
 function setState(patch){
   Object.assign(state, patch);
@@ -1013,6 +1168,8 @@ function renderFilters(){
   }).join("");
   $("#statusPills").querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setState({status: p.dataset.st})));
   $("#typePills").querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setState({type: p.dataset.tp})));
+  $("#cmtCount").textContent = R.filter(r => r.c && (state.type === "全部" || r.y === state.type)).length;
+  $("#pillComment").classList.toggle("on", state.hasComment); $("#pillComment").classList.toggle("ghosted", state.hasComment);
   $("#allN").textContent = `${R.length} 部作品`;
 }
 function filtered(){
@@ -1020,7 +1177,8 @@ function filtered(){
   const list = R.filter(r =>
     (state.type === "全部" || r.y === state.type) &&
     (state.status === "全部" || r.g === state.status) &&
-    (!q || r.t.toLowerCase().includes(q) || (r.j||"").toLowerCase().includes(q) || r.tg.some(t => t.toLowerCase().includes(q)))
+    (!q || r.t.toLowerCase().includes(q) || (r.j||"").toLowerCase().includes(q) || r.tg.some(t => t.toLowerCase().includes(q)) || (r.c || "").toLowerCase().includes(q)) &&
+    (!state.hasComment || !!r.c)
   );
   const cmp = {
     score: (a,b) => (b.m - a.m) || (b.b - a.b),
@@ -1028,6 +1186,7 @@ function filtered(){
     updated: (a,b) => b.up.localeCompare(a.up),
     rank:  (a,b) => ((a.rk||1e9) - (b.rk||1e9)),
     name:  (a,b) => a.t.localeCompare(b.t, "zh"),
+    comment: (a,b) => (b.c||"").length - (a.c||"").length,
   }[state.sort];
   return list.sort(cmp);
 }
@@ -1050,6 +1209,7 @@ function renderGrid(append){
     new IntersectionObserver((es, obs) => { if (es[0].isIntersecting){ obs.disconnect(); state.page++; renderGrid(true); } }, {rootMargin:"120px"}).observe(btn);
   }
 }
+$("#pillComment").addEventListener("click", () => setState({hasComment: !state.hasComment}));
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 
@@ -1189,9 +1349,18 @@ window.exportCSV = () => {
 };
 
 /* ================= 启动 ================= */
+const revealIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); revealIO.unobserve(e.target); } }), {rootMargin:"0px 0px -40px 0px"});
+function observeReveals(){
+  document.querySelectorAll(".panel, .oshi-g, .hf, .hc, .sec-head").forEach(el => {
+    if (el.classList.contains("reveal")) return;
+    el.classList.add("reveal"); revealIO.observe(el);
+  });
+}
 function boot(){
   renderHero(); renderKpis(); renderRadar(); renderScatter(); renderTrend(); renderDonut(); renderHeat(); renderStudios(); renderLengthPref(); renderTagHits(); renderDiff();
   renderTops(); renderOshi(); renderWatching(); renderFilters(); renderGrid();
+  observeReveals();
+  setTimeout(() => document.querySelectorAll(".reveal:not(.in)").forEach(e => e.classList.add("in")), 5000); // 兜底：确保内容始终可见
   $("#insightN").textContent = `基于 ${R.length} 条记录实时计算`;
   $("#footMeta").textContent = `${DATA._imported ? "本机导入" : "内置"}数据 ${R.length} 条 · 生成于 ${DATA.generatedAt || "—"}`;
 }
